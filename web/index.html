@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101211">
+  <meta name="description" content="A local, real-time color-key invisibility cloak for your camera.">
+  <title>Vanish Lab — Invisibility cloak</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="./" aria-label="Vanish Lab home"><span class="brand-mark" aria-hidden="true"></span> VANISH<span class="brand-light">LAB</span></a>
+      <span class="privacy"><span class="lock" aria-hidden="true"></span> On-device processing</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Invisibility cloak</h1>
+      <p>Make a colored object disappear from your camera in real time.</p>
+    </section>
+    <div class="workspace">
+      <section class="panel monitor" aria-labelledby="preview-title">
+        <div class="monitor-header">
+          <div class="monitor-heading">
+            <h2 id="preview-title">Preview</h2>
+            <div class="source-status"><span id="sourceDot" class="status-dot" data-state="demo" aria-hidden="true"></span><span id="sourceText" role="status">Demo</span><span class="status-divider">·</span><span id="sourceDetail">Synthetic scene</span></div>
+          </div>
+          <div class="view-tabs" role="group" aria-label="Preview mode">
+            <button type="button" class="view-tab" data-view="result" aria-pressed="false">Result</button>
+            <button type="button" class="view-tab" data-view="raw" aria-pressed="false">Original</button>
+            <button type="button" class="view-tab" data-view="mask" aria-pressed="false">Mask</button>
+            <button type="button" class="view-tab" data-view="compare" aria-pressed="true">Compare</button>
+          </div>
+        </div>
+        <div class="notice" id="notice" role="status" hidden></div>
+        <div class="stage" id="stage" data-view="compare">
+          <div class="pane" data-pane="raw">
+            <div class="pane-label"><span>Original</span><span class="pane-meta">Input</span></div>
+            <canvas id="inputCanvas" width="800" height="540" aria-label="Original video preview"></canvas>
+          </div>
+          <div class="pane" data-pane="result">
+            <div class="pane-label"><span>Composited</span><span class="result-tag">Output</span></div>
+            <canvas id="outputCanvas" width="800" height="540" aria-label="Invisibility effect output"></canvas>
+          </div>
+          <div class="pane" data-pane="mask">
+            <div class="pane-label"><span>Color mask</span><span class="pane-meta">White = selected</span></div>
+            <canvas id="maskCanvas" width="800" height="540" aria-label="Grayscale keying mask"></canvas>
+          </div>
+          <div class="stage-overlay" id="captureOverlay" hidden>
+            <div class="overlay-inner"><div id="countdownValue" class="countdown-value"></div><p id="countdownLabel"></p></div>
+          </div>
+        </div>
+        <video id="cameraFeed" autoplay muted playsinline aria-hidden="true" tabindex="-1"></video>
+        <div class="preview-meta" aria-label="Processing statistics">
+          <div><span class="meta-label">Processing</span><strong id="fpsValue">— fps</strong></div>
+          <div><span class="meta-label">Resolution</span><strong id="resolutionValue">—</strong></div>
+          <div><span class="meta-label">Keyed area</span><strong id="keyedValue">—</strong></div>
+          <div id="recordingIndicator" class="recording-indicator" hidden><span class="record-dot" aria-hidden="true"></span><strong id="recordingTime">00:00</strong></div>
+        </div>
+        <div class="action-bar">
+          <button type="button" class="button primary" id="cameraBtn">Start camera</button>
+          <button type="button" class="button secondary" id="demoBtn" aria-pressed="true">Demo</button>
+          <button type="button" class="button ghost" id="switchBtn" disabled>Switch camera</button>
+        </div>
+        <div class="clip-bar">
+          <div class="clip-info"><strong>Export</strong><span>Save the processed view, without audio.</span></div>
+          <div class="clip-actions"><button type="button" class="button secondary" id="snapshotBtn">Save frame</button><button type="button" class="button secondary" id="recordBtn"><span class="record-circle" aria-hidden="true"></span><span id="recordBtnLabel">Record</span></button></div>
+        </div>
+        <p id="recordHelp" class="subtle help" hidden>Recording is not supported in this browser. You can use your device's screen recording instead.</p>
+        <section class="instructions" aria-labelledby="how-title">
+          <h3 id="how-title">Try it with your camera</h3>
+          <ol>
+            <li>Start the camera and keep it still.</li>
+            <li>Capture the empty room, with nobody in frame.</li>
+            <li>Hold up a bright cloth matching your key color.</li>
+          </ol>
+        </section>
+      </section>
+      <aside class="panel inspector" aria-label="Effect controls">
+        <section class="control-section background-section" aria-labelledby="background-title">
+          <div class="section-heading"><h2 id="background-title">Background</h2><span id="backgroundStatus" class="state-pill" data-ready="true">Ready</span></div>
+          <div class="background-preview"><canvas id="backgroundCanvas" width="800" height="540" aria-label="Saved empty background"></canvas><span id="backgroundEmpty" hidden>No background captured</span></div>
+          <button type="button" class="button secondary capture-button" id="captureBtn">Capture empty background</button>
+          <p class="subtle help" id="captureHelp">7-second countdown. Step out of the frame.</p>
+        </section>
+        <section class="control-section" aria-labelledby="key-title">
+          <div class="section-heading"><h2 id="key-title">Key color</h2><span id="hueValue" class="small-value">0°</span></div>
+          <div class="color-controls">
+            <div class="swatches" role="group" aria-label="Color presets">
+              <button type="button" class="swatch" data-color="#ef2635" style="--swatch:#ef2635" aria-label="Red" title="Red" aria-pressed="true"></button>
+              <button type="button" class="swatch" data-color="#19d45c" style="--swatch:#19d45c" aria-label="Green" title="Green" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-color="#256dff" style="--swatch:#256dff" aria-label="Blue" title="Blue" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-color="#ba41ef" style="--swatch:#ba41ef" aria-label="Purple" title="Purple" aria-pressed="false"></button>
+            </div>
+            <label class="custom-color"><span>Custom</span><input id="colorPicker" type="color" value="#ef2635" aria-label="Custom key color"></label>
+          </div>
+          <button type="button" class="button ghost sample-button" id="pickBtn" aria-pressed="false">Pick color from preview</button>
+          <div class="range-row"><div class="range-label"><label for="tolerance">Hue tolerance</label><output id="toleranceValue" for="tolerance">22°</output></div><input id="tolerance" type="range" min="4" max="70" step="1" value="22"></div>
+          <div class="range-row"><div class="range-label"><label for="saturation">Minimum saturation</label><output id="saturationValue" for="saturation">65%</output></div><input id="saturation" type="range" min="10" max="95" step="1" value="65"></div>
+          <div class="range-row"><div class="range-label"><label for="softness">Edge softness</label><output id="softnessValue" for="softness">2 px</output></div><input id="softness" type="range" min="0" max="8" step="1" value="2"></div>
+          <div class="range-row"><div class="range-label"><label for="strength">Replacement strength</label><output id="strengthValue" for="strength">100%</output></div><input id="strength" type="range" min="0" max="100" step="1" value="100"></div>
+          <details class="advanced">
+            <summary>Advanced settings</summary>
+            <div class="advanced-body">
+              <div class="range-row"><div class="range-label"><label for="brightness">Minimum brightness</label><output id="brightnessValue" for="brightness">12%</output></div><input id="brightness" type="range" min="0" max="60" step="1" value="12"></div>
+              <label class="toggle"><span>Clean mask noise</span><input id="cleanup" type="checkbox" checked></label>
+              <label class="toggle"><span>Mirror camera</span><input id="mirror" type="checkbox" disabled></label>
+            </div>
+          </details>
+          <button type="button" class="button ghost reset-button" id="resetBtn">Reset color settings</button>
+        </section>
+      </aside>
+    </div>
+    <footer class="footer"><p>Camera frames stay in your browser. The background is held in memory and cleared when you leave.</p><span>Vanish Lab</span></footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
